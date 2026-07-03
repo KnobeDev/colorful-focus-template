@@ -1,0 +1,265 @@
+/*
+ * Colorful Focus Theme for Obsidian
+ * Primary Background: HEX #F6EED8 (Warm parchment cream)
+ * High-contrast syntax styling and cascading folder highlights
+ */
+
+:root {
+  /* Main Palette Variables */
+  --theme-bg-raw: 246, 238, 216; /* #F6EED8 */
+  --background-primary: #F6EED8;
+  --background-primary-alt: #F1E7C8;
+  --background-secondary: #EBE0C0;
+  --background-secondary-alt: #E3D7B5;
+  --background-modifier-border: #DDD1AF;
+  --background-modifier-border-focus: #BFA57B;
+  
+  --text-normal: #2C261F;
+  --text-muted: #665849;
+  --text-faint: #9C8C7A;
+  --text-accent: #8A5A36;
+  --text-accent-hover: #C2593F;
+  --interactive-accent: #8A5A36;
+  --interactive-hover: #C2593F;
+  
+  /* ============================================================
+     FOLDER COLOR PALETTE — EDIT THESE to choose your folder colors.
+     Sibling folders cycle through c1→c6 in order; subfolders run the
+     same cycle shifted by two, so a child never matches its parent by
+     default. Add a color by copying a --folder-cN line AND its two
+     nth-child rule blocks below (change 6n to 7n everywhere).
+     ============================================================ */
+  --folder-c1: #C2593F; /* Warm Terracotta */
+  --folder-c2: #3E6B5C; /* Sage Green */
+  --folder-c3: #3E5C76; /* Slate Blue */
+  --folder-c4: #7A5E91; /* Lavender Amethyst */
+  --folder-c5: #A66E2E; /* Amber Gold */
+  --folder-c6: #2E7D84; /* Deep Teal */
+  --folder-bg-alpha: 0.05; /* strength of the row tint behind each folder */
+  
+  /* Editor Variables */
+  --code-background: #1E1E1E;
+  --code-normal: #D4D4D4;
+}
+
+/* Dark mode — NEUTRAL charcoal-black companion to the parchment light palette.
+ * Surfaces are near-neutral (only a whisper of warmth) so the vault reads as
+ * charcoal, not brown; the warmth lives in the cream text, amber accents, and
+ * the folder colors instead. Overrides the :root variables when Obsidian's
+ * appearance toggle (or "Adapt to system") sets body.theme-dark. */
+body.theme-dark {
+  --theme-bg-raw: 27, 27, 27; /* #1B1B1B — neutral black-charcoal, no warm tint */
+  --background-primary: #1B1B1B;
+  --background-primary-alt: #212121;
+  --background-secondary: #232323;
+  --background-secondary-alt: #2A2A2A;
+  --background-modifier-border: #3A3A3A;
+  --background-modifier-border-focus: #8A8A8A;
+
+  --text-normal: #E6E3DC;
+  --text-muted: #ABA79E;
+  --text-faint: #7E7B74;
+  --text-accent: #D8A86D;
+  --text-accent-hover: #E0836A;
+  --interactive-accent: #D8A86D;
+  --interactive-hover: #E0836A;
+
+  /* Folder palette — lightened for contrast on the charcoal canvas.
+     EDIT THESE to choose your dark-mode folder colors. */
+  --folder-c1: #E08A70; /* Warm Terracotta */
+  --folder-c2: #86BFA8; /* Sage Green */
+  --folder-c3: #8FB3D1; /* Slate Blue */
+  --folder-c4: #B9A1D9; /* Lavender Amethyst */
+  --folder-c5: #D9A55E; /* Amber Gold */
+  --folder-c6: #7CC5CE; /* Deep Teal */
+  --folder-bg-alpha: 0.08; /* tints need a touch more strength on dark */
+}
+
+/* Custom styles for Obsidian Workspace and Editor Backgrounds */
+body, .workspace {
+  background-color: var(--background-primary) !important;
+  color: var(--text-normal);
+}
+
+.workspace-split.mod-left-split, .workspace-split.mod-right-split {
+  background-color: var(--background-secondary) !important;
+}
+
+.titlebar {
+  background-color: var(--background-secondary-alt) !important;
+}
+
+/* File Explorer Styling - Hierarchical Color Cascades */
+
+/* Base file explorer folder layout */
+.nav-folder {
+  border-left: 3px solid var(--folder-color, var(--folder-c1));
+  background-color: var(--folder-bg, rgb(from var(--folder-c1) r g b / var(--folder-bg-alpha, 0.05))) !important;
+  border-radius: 6px;
+  margin: 6px 0 6px 8px;
+  padding: 4px 4px 4px 6px;
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Base title colors */
+.nav-folder > .nav-folder-title {
+  color: var(--folder-color, var(--folder-c1)) !important;
+  font-weight: 600 !important;
+  border-radius: 4px;
+}
+
+.nav-folder > .nav-folder-children .nav-file-title {
+  color: var(--folder-color, var(--folder-c1)) !important;
+  border-radius: 4px;
+}
+
+/* ============================================================
+   PER-FOLDER COLOR CYCLE
+   Sibling folders take successive palette colors (c1, c2, c3…),
+   so every folder gets its own color instead of sharing one per
+   nesting level. The tint is derived from the same color, so the
+   border and background always match.
+   ============================================================ */
+.nav-folder:not(.mod-root):nth-child(6n + 1) { --folder-color: var(--folder-c1); }
+.nav-folder:not(.mod-root):nth-child(6n + 2) { --folder-color: var(--folder-c2); }
+.nav-folder:not(.mod-root):nth-child(6n + 3) { --folder-color: var(--folder-c3); }
+.nav-folder:not(.mod-root):nth-child(6n + 4) { --folder-color: var(--folder-c4); }
+.nav-folder:not(.mod-root):nth-child(6n + 5) { --folder-color: var(--folder-c5); }
+.nav-folder:not(.mod-root):nth-child(6n + 6) { --folder-color: var(--folder-c6); }
+
+/* Subfolders: same cycle shifted by two, so a child folder never lands on its
+   parent's color by default (first child of a c1 parent starts at c3). */
+.nav-folder .nav-folder:nth-child(6n + 1) { --folder-color: var(--folder-c3); }
+.nav-folder .nav-folder:nth-child(6n + 2) { --folder-color: var(--folder-c4); }
+.nav-folder .nav-folder:nth-child(6n + 3) { --folder-color: var(--folder-c5); }
+.nav-folder .nav-folder:nth-child(6n + 4) { --folder-color: var(--folder-c6); }
+.nav-folder .nav-folder:nth-child(6n + 5) { --folder-color: var(--folder-c1); }
+.nav-folder .nav-folder:nth-child(6n + 6) { --folder-color: var(--folder-c2); }
+
+/* Third nesting and deeper: cycle shifted by four. */
+.nav-folder .nav-folder .nav-folder:nth-child(6n + 1) { --folder-color: var(--folder-c5); }
+.nav-folder .nav-folder .nav-folder:nth-child(6n + 2) { --folder-color: var(--folder-c6); }
+.nav-folder .nav-folder .nav-folder:nth-child(6n + 3) { --folder-color: var(--folder-c1); }
+.nav-folder .nav-folder .nav-folder:nth-child(6n + 4) { --folder-color: var(--folder-c2); }
+.nav-folder .nav-folder .nav-folder:nth-child(6n + 5) { --folder-color: var(--folder-c3); }
+.nav-folder .nav-folder .nav-folder:nth-child(6n + 6) { --folder-color: var(--folder-c4); }
+
+/* The row tint is always derived from the folder's own color. */
+.nav-folder:not(.mod-root) {
+  --folder-bg: rgb(from var(--folder-color, var(--folder-c1)) r g b / var(--folder-bg-alpha, 0.05));
+}
+
+/* Want a SPECIFIC folder to have a SPECIFIC color? Pin it by name — this beats
+   the cycle. Copy this pattern (the [data-path] is the folder's vault path):
+.nav-folder:has(> .nav-folder-title[data-path="KNOBE Portfolios"]) {
+  --folder-color: #2E7D84 !important;
+}
+(or skip hand-editing: the Folder Palette plugin does this from the right-click menu.)
+*/
+
+/* Hover effects for files and folders aligning to their hierarchy color */
+.nav-folder > .nav-folder-title:hover {
+  background-color: rgba(from var(--folder-color) r g b / 0.1) !important;
+  filter: brightness(0.95);
+}
+
+.nav-folder > .nav-folder-children .nav-file-title:hover {
+  background-color: rgba(from var(--folder-color) r g b / 0.12) !important;
+  filter: brightness(0.95);
+}
+
+/* Active navigation items */
+.nav-file-title.is-active {
+  background-color: rgba(from var(--folder-color, var(--text-accent)) r g b / 0.18) !important;
+  font-weight: 600;
+  box-shadow: inset 2px 0 0 var(--folder-color, var(--text-accent));
+}
+
+/* Unresolved internal links (Broken Links) styling */
+.is-unresolved {
+  color: #FF9500 !important;
+  border-bottom: 2px dashed #FF9500 !important;
+  text-decoration: none !important;
+  cursor: help !important;
+}
+.is-unresolved:after {
+  content: " ⚠️";
+  font-size: 0.8em;
+}
+
+/* Code Block Developer Theme (High Contrast Dark Box) */
+.markdown-rendered pre, .hypermd-codeblock, .cm-embed-block {
+  background-color: var(--code-background) !important;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 6px;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.15);
+}
+
+.markdown-rendered code, .cm-inline-code {
+  color: #E28F56;
+  background-color: var(--background-primary-alt);
+  padding: 2px 5px;
+  border-radius: 4px;
+  font-family: 'Courier New', Courier, monospace;
+}
+
+/* Editor syntax highlighting styles inside code blocks */
+.cm-hmd-codeblock {
+  color: var(--code-normal) !important;
+  background-color: var(--code-background) !important;
+  font-family: 'Courier New', Courier, monospace;
+}
+.cm-s-obsidian span.cm-keyword { color: #569CD6 !important; font-weight: bold; }
+.cm-s-obsidian span.cm-string { color: #CE9178 !important; }
+.cm-s-obsidian span.cm-comment { color: #6A9955 !important; font-style: italic; }
+.cm-s-obsidian span.cm-number { color: #B5CEA8 !important; }
+.cm-s-obsidian span.cm-variable { color: #9CDCFE !important; }
+.cm-s-obsidian span.cm-def { color: #DCDCAA !important; }
+.cm-s-obsidian span.cm-property { color: #9CDCFE !important; }
+.cm-s-obsidian span.cm-type { color: #4EC9B0 !important; }
+
+/* Glowing indicators for syntax errors & broken code in editor */
+.cm-error, .cm-invalidChar, .cm-invalid-char, .cm-diagnostic-error, .cm-lint-marker-error {
+  color: #FF453A !important;
+  background-color: rgba(255, 59, 48, 0.25) !important;
+  border-bottom: 2px solid #FF3B30 !important;
+  text-decoration: underline wavy #FF3B30 !important;
+  animation: error-pulse 1.8s infinite alternate !important;
+  padding: 0 2px !important;
+  border-radius: 2px !important;
+}
+
+@keyframes error-pulse {
+  0% {
+    box-shadow: 0 0 2px rgba(255, 59, 48, 0.3);
+    background-color: rgba(255, 59, 48, 0.2);
+  }
+  100% {
+    box-shadow: 0 0 10px rgba(255, 59, 48, 0.8);
+    background-color: rgba(255, 59, 48, 0.4);
+  }
+}
+
+/* Failed KNOBE Seals / Integrity Break Indicators in Lens Dashboard */
+.state-failed, .knobe-failed, .knobe-lens-kanban-column.state-border-failed {
+  border-color: #FF2D55 !important;
+  background-color: rgba(255, 45, 85, 0.08) !important;
+  box-shadow: 0 0 12px rgba(255, 45, 85, 0.35) !important;
+  animation: seal-break-glow 2.5s infinite alternate !important;
+}
+
+.state-failed, .knobe-failed span, .state-failed svg {
+  color: #FF2D55 !important;
+  font-weight: bold !important;
+}
+
+@keyframes seal-break-glow {
+  0% {
+    box-shadow: 0 0 4px rgba(255, 45, 85, 0.2);
+    border-color: rgba(255, 45, 85, 0.6) !important;
+  }
+  100% {
+    box-shadow: 0 0 15px rgba(255, 45, 85, 0.7);
+    border-color: #FF2D55 !important;
+  }
+}
