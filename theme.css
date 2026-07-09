@@ -35,8 +35,8 @@
   --folder-c4: #7A5E91; /* Lavender Amethyst */
   --folder-c5: #A66E2E; /* Amber Gold */
   --folder-c6: #2E7D84; /* Deep Teal */
-  --folder-bg-alpha: 0.05; /* strength of the row tint behind each folder */
-  
+  --folder-bg-mix: 5%; /* strength of the row tint behind each folder (opaque mix) */
+
   /* Editor Variables */
   --code-background: #1E1E1E;
   --code-normal: #D4D4D4;
@@ -72,7 +72,7 @@ body.theme-dark {
   --folder-c4: #B9A1D9; /* Lavender Amethyst */
   --folder-c5: #D9A55E; /* Amber Gold */
   --folder-c6: #7CC5CE; /* Deep Teal */
-  --folder-bg-alpha: 0.08; /* tints need a touch more strength on dark */
+  --folder-bg-mix: 8%; /* tints need a touch more strength on dark */
 }
 
 /* Custom styles for Obsidian Workspace and Editor Backgrounds */
@@ -89,12 +89,22 @@ body, .workspace {
   background-color: var(--background-secondary-alt) !important;
 }
 
+/* Frameless / "Hidden" window mode: Obsidian renders .titlebar as a z-index:30,
+   pointer-events:none overlay ON TOP of the main tab bar. An opaque background
+   here paints over the tabs — they stay hoverable but become invisible, and the
+   only draggable window strip disappears. Keep it transparent in frameless mode
+   so the tabs show through. The colored titlebar above still applies to the
+   normal "Obsidian frame" window style. */
+.is-hidden-frameless .titlebar {
+  background-color: transparent !important;
+}
+
 /* File Explorer Styling - Hierarchical Color Cascades */
 
 /* Base file explorer folder layout */
 .nav-folder {
   border-left: 3px solid var(--folder-color, var(--folder-c1));
-  background-color: var(--folder-bg, rgb(from var(--folder-c1) r g b / var(--folder-bg-alpha, 0.05))) !important;
+  background-color: var(--folder-bg, color-mix(in srgb, var(--folder-c1) var(--folder-bg-mix, 5%), var(--background-secondary))) !important;
   border-radius: 6px;
   margin: 6px 0 6px 8px;
   padding: 4px 4px 4px 6px;
@@ -144,9 +154,10 @@ body, .workspace {
 .nav-folder .nav-folder .nav-folder:nth-child(6n + 5) { --folder-color: var(--folder-c3); }
 .nav-folder .nav-folder .nav-folder:nth-child(6n + 6) { --folder-color: var(--folder-c4); }
 
-/* The row tint is always derived from the folder's own color. */
+/* The row tint is always derived from the folder's own color — mixed into the
+   pane background as a SOLID color (no alpha), so nothing shows through it. */
 .nav-folder:not(.mod-root) {
-  --folder-bg: rgb(from var(--folder-color, var(--folder-c1)) r g b / var(--folder-bg-alpha, 0.05));
+  --folder-bg: color-mix(in srgb, var(--folder-color, var(--folder-c1)) var(--folder-bg-mix, 5%), var(--background-secondary));
 }
 
 /* Want a SPECIFIC folder to have a SPECIFIC color? Pin it by name — this beats
@@ -157,20 +168,21 @@ body, .workspace {
 (or skip hand-editing: the Folder Palette plugin does this from the right-click menu.)
 */
 
-/* Hover effects for files and folders aligning to their hierarchy color */
+/* Hover effects for files and folders aligning to their hierarchy color.
+   Opaque: the folder color is mixed into the row's own solid tint. */
 .nav-folder > .nav-folder-title:hover {
-  background-color: rgba(from var(--folder-color) r g b / 0.1) !important;
+  background-color: color-mix(in srgb, var(--folder-color, var(--folder-c1)) 10%, var(--folder-bg, var(--background-secondary))) !important;
   filter: brightness(0.95);
 }
 
 .nav-folder > .nav-folder-children .nav-file-title:hover {
-  background-color: rgba(from var(--folder-color) r g b / 0.12) !important;
+  background-color: color-mix(in srgb, var(--folder-color, var(--folder-c1)) 12%, var(--folder-bg, var(--background-secondary))) !important;
   filter: brightness(0.95);
 }
 
 /* Active navigation items */
 .nav-file-title.is-active {
-  background-color: rgba(from var(--folder-color, var(--text-accent)) r g b / 0.18) !important;
+  background-color: color-mix(in srgb, var(--folder-color, var(--text-accent)) 18%, var(--folder-bg, var(--background-secondary))) !important;
   font-weight: 600;
   box-shadow: inset 2px 0 0 var(--folder-color, var(--text-accent));
 }
